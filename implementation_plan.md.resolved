@@ -1,0 +1,62 @@
+# Implementation Plan - Phase 1: MVP
+
+## Goal Description
+Build a production-grade, low-latency, privacy-first gesture-control system MVP. The system will use a webcam to track hands and face/eyes to control the mouse cursor and perform basic clicks/actions using rule-based gestures.
+
+## User Review Required
+> [!IMPORTANT]
+> **Safety Mechanism**: A global hotkey (e.g., `Ctrl+Alt+G` or `Esc` hold) will be implemented to immediately disable mouse control in case of erratic behavior.
+
+> [!NOTE]
+> **Dependencies**: Requires `opencv-python`, `mediapipe`, `pyautogui`, `numpy`.
+
+## Proposed Changes
+
+### Project Structure
+#### [NEW] [requirements.txt](file:///e:/Cam-Integrated-Projects/GuestureControl/requirements.txt)
+- List dependencies: `opencv-python`, `mediapipe`, `pyautogui`, `numpy`, `screeninfo`.
+
+#### [NEW] [README.md](file:///e:/Cam-Integrated-Projects/GuestureControl/README.md)
+- Project documentation and usage instructions.
+
+### Core Modules (`src/`)
+
+#### [NEW] [src/camera.py](file:///e:/Cam-Integrated-Projects/GuestureControl/src/camera.py)
+- [CameraSource](file:///e:/Cam-Integrated-Projects/GuestureControl/src/camera.py#5-51) class: Handles threaded video capture to ensure low latency.
+- Methods: [start()](file:///e:/Cam-Integrated-Projects/GuestureControl/src/camera.py#19-28), [read()](file:///e:/Cam-Integrated-Projects/GuestureControl/src/camera.py#37-42), [stop()](file:///e:/Cam-Integrated-Projects/GuestureControl/src/camera.py#43-48).
+
+#### [NEW] [src/detectors.py](file:///e:/Cam-Integrated-Projects/GuestureControl/src/detectors.py)
+- [HandDetector](file:///e:/Cam-Integrated-Projects/GuestureControl/src/detectors.py#5-41): Wrapper around `mp.solutions.hands`. Returns landmarks and handedness.
+- [FaceDetector](file:///e:/Cam-Integrated-Projects/GuestureControl/src/detectors.py#42-95): Wrapper around `mp.solutions.face_mesh`. Returns face landmarks and iris positions.
+
+#### [NEW] [src/gestures.py](file:///e:/Cam-Integrated-Projects/GuestureControl/src/gestures.py)
+- [GestureEngine](file:///e:/Cam-Integrated-Projects/GuestureControl/src/gestures.py#4-52): Analyzes landmarks to detect static and dynamic gestures.
+- Logic for:
+    - [is_pinching](file:///e:/Cam-Integrated-Projects/GuestureControl/src/gestures.py#14-26): Thumb tip to Index tip distance.
+    - [is_open_palm](file:///e:/Cam-Integrated-Projects/GuestureControl/src/gestures.py#27-52): All fingers extended.
+    - `get_cursor_position`: Mapping nose/eye vector or hand position to screen coordinates.
+
+#### [NEW] [src/controller.py](file:///e:/Cam-Integrated-Projects/GuestureControl/src/controller.py)
+- [ActionMapper](file:///e:/Cam-Integrated-Projects/GuestureControl/src/controller.py#4-36): Maps abstract gestures (e.g., "PINCH_START") to OS actions (e.g., `pyautogui.mouseDown`).
+- Includes smoothing/filtering (Kalman or EMA) for cursor movement.
+
+#### [NEW] [src/ui.py](file:///e:/Cam-Integrated-Projects/GuestureControl/src/ui.py)
+- [Overlay](file:///e:/Cam-Integrated-Projects/GuestureControl/src/ui.py#4-33): Draws debug information (skeleton, state) on the camera feed.
+
+#### [NEW] [src/main.py](file:///e:/Cam-Integrated-Projects/GuestureControl/src/main.py)
+- Main application loop:
+    1. Capture frame.
+    2. Detect hands/face.
+    3. Process gestures.
+    4. Execute actions.
+    5. Render overlay.
+    6. Handle exit/toggle.
+
+## Verification Plan
+
+### Manual Verification
+1. **Camera Feed**: Verify smooth 30/60fps video feed with overlay.
+2. **Detection**: Verify hand and face mesh landmarks are drawn correctly.
+3. **Cursor Control**: Move head/hand and verify mouse moves on screen.
+4. **Clicking**: Pinch thumb and index finger to verify left click.
+5. **Safety**: Press the kill switch hotkey and verify control stops.
