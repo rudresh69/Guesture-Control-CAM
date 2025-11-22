@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Advanced Gesture Control System
 
 A production-grade, low-latency, privacy-first gesture-control system for desktops that uses camera input to control the OS and apps.
@@ -23,3 +24,6 @@ A production-grade, low-latency, privacy-first gesture-control system for deskto
 - **Move Cursor**: Move your head/face.
 - **Left Click**: Pinch thumb and index finger.
 - **Emergency Stop**: Press `Ctrl+Alt+G` (to be implemented).
+=======
+# Guesture-Control-CAM
+>>>>>>> 72d8418196df6b9e8db7a7edb4559fe99c8b3ee7
